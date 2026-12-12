@@ -1,0 +1,32 @@
+[
+  {
+    "brand": "Malabrigo", "line": "Rios", "colourName": "Azules", "colourNumber": "856",
+    "dyeLot": "", "origin": "Peru", "fibre": "100% superwash merino wool",
+    "weightClass": "Worsted", "grams": 100, "yards": 210, "metres": 192,
+    "knitNeedle": "US 6-8 (4-5 mm)", "knitGauge": 4.5,
+    "crochetHook": "US I-9 to K-10.5 (5.5-6.5 mm)", "crochetGauge": null,
+    "care": "Machine wash, lay flat to dry",
+    "skeins": null, "skeinsRemaining": null, "price": null, "store": "",
+    "projects": []
+  },
+  {
+    "brand": "Berroco", "line": "Pima 100", "colourName": "", "colourNumber": "",
+    "dyeLot": "", "origin": "", "fibre": "100% Pima cotton",
+    "weightClass": "Worsted", "grams": 100, "yards": 219, "metres": 200,
+    "knitNeedle": "US 7 (4.5 mm)", "knitGauge": 5,
+    "crochetHook": "G (4.0 mm)", "crochetGauge": null,
+    "care": "Machine wash cold, delicate cycle, lay flat to dry",
+    "skeins": null, "skeinsRemaining": null, "price": null, "store": "",
+    "projects": []
+  },
+  {
+    "brand": "Noro", "line": "Silk Garden", "colourName": "", "colourNumber": "",
+    "dyeLot": "", "origin": "", "fibre": "45% silk, 45% mohair, 10% lambswool",
+    "weightClass": "Worsted", "grams": 50, "yards": 110, "metres": null,
+    "knitNeedle": "US 7-8", "knitGauge": 4.5,
+    "crochetHook": "", "crochetGauge": null,
+    "care": "Hand wash, lay flat to dry, do not bleach",
+    "skeins": null, "skeinsRemaining": null, "price": null, "store": "",
+    "projects": []
+  }
+]

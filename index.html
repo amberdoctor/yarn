@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yarn Stash</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; color: #222; }
+  h1 { font-weight: 500; }
+  #search { padding: .5rem; width: 100%; max-width: 400px; margin-bottom: .5rem; }
+  #count { color: #777; font-size: .85rem; }
+  .wrap { overflow-x: auto; }
+  table { border-collapse: collapse; font-size: .85rem; }
+  th, td { border-bottom: 1px solid #ddd; padding: .4rem .6rem; text-align: left; white-space: nowrap; }
+  th { background: #f7f7f7; cursor: pointer; user-select: none; }
+  th.asc::after { content: " \25B2"; } th.desc::after { content: " \25BC"; }
+  .filters th { cursor: default; }
+  .filters input { width: 100%; min-width: 60px; box-sizing: border-box; font-size: .8rem; }
+  tr:hover td { background: #fafafa; }
+</style>
+</head>
+<body>
+<h1>Yarn Stash</h1>
+<input id="search" placeholder="Search everything...">
+<p id="count"></p>
+<div class="wrap"><table>
+  <thead><tr id="head"></tr><tr id="filters" class="filters"></tr></thead>
+  <tbody id="body"></tbody>
+</table></div>
+<script>
+const cols = [
+  ["brand","Brand"],["line","Line"],["colourName","Colour"],["colourNumber","Colour #"],
+  ["dyeLot","Dye lot"],["origin","Made in"],["fibre","Fibre"],["weightClass","Weight"],
+  ["grams","g/skein"],["yards","yd/skein"],["metres","m/skein"],
+  ["knitNeedle","Needle"],["knitGauge","Knit st/in"],["crochetHook","Hook"],["crochetGauge","Crochet st/in"],
+  ["care","Care"],["skeins","Skeins bought"],["skeinsRemaining","Skeins left"],
+  ["yardsRemaining","Yards left"],["price","Price"],["store","Store"],["projectList","Projects"]
+];
+let data = [], sortKey = null, sortDir = 1, colFilters = {};
+
+fetch("yarn.json").then(r => r.json()).then(d => {
+  data = d.map(r => ({
+    ...r,
+    yardsRemaining: (r.skeinsRemaining != null && r.yards) ? Math.round(r.skeinsRemaining * r.yards) : null,
+    projectList: (r.projects || []).map(p => p.name + (p.status === "finished" ? " (done)" : "")).join(", ")
+  }));
+  build(); render();
+});
+
+function build() {
+  const head = document.getElementById("head"), filt = document.getElementById("filters");
+  cols.forEach(([k, label]) => {
+    const th = document.createElement("th");
+    th.textContent = label;
+    th.onclick = () => {
+      sortDir = sortKey === k ? -sortDir : 1; sortKey = k;
+      head.querySelectorAll("th").forEach(t => t.className = "");
+      th.className = sortDir === 1 ? "asc" : "desc"; render();
+    };
+    head.appendChild(th);
+    const fth = document.createElement("th"), inp = document.createElement("input");
+    inp.oninput = () => { colFilters[k] = inp.value.toLowerCase(); render(); };
+    fth.appendChild(inp); filt.appendChild(fth);
+  });
+  document.getElementById("search").oninput = render;
+}
+
+const show = v => v == null ? "" : String(v);
+
+function render() {
+  const q = document.getElementById("search").value.toLowerCase();
+  let rows = data.filter(r =>
+    (!q || cols.some(([k]) => show(r[k]).toLowerCase().includes(q))) &&
+    Object.entries(colFilters).every(([k, v]) => !v || show(r[k]).toLowerCase().includes(v))
+  );
+  if (sortKey) rows.sort((a, b) => {
+    const x = a[sortKey], y = b[sortKey];
+    if (x == null || x === "") return 1;
+    if (y == null || y === "") return -1;
+    return (typeof x === "number" && typeof y === "number" ? x - y : show(x).localeCompare(show(y))) * sortDir;
+  });
+  const esc = s => show(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  document.getElementById("body").innerHTML = rows.map(r =>
+    "<tr>" + cols.map(([k]) => "<td>" + esc(k === "price" && r[k] != null ? "$" + Number(r[k]).toFixed(2) : r[k]) + "</td>").join("") + "</tr>"
+  ).join("");
+  document.getElementById("count").textContent = rows.length + " of " + data.length + " yarns";
+}
+</script>
+</body>
+</html>
