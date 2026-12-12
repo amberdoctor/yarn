@@ -17,30 +17,37 @@
   .filters th { cursor: default; }
   .filters input { width: 100%; min-width: 60px; box-sizing: border-box; font-size: .8rem; }
   tr:hover td { background: #fafafa; }
+  td.long { white-space: normal; min-width: 220px; max-width: 360px; }
+  .note { color: #777; font-size: .8rem; max-width: 60rem; }
 </style>
 </head>
 <body>
 <h1>Yarn Stash</h1>
 <input id="search" placeholder="Search everything...">
 <p id="count"></p>
+<p class="note">* = not copied from the yarn tags (added summary, classification, or calculation). Dye lot: Malabrigo tags say "No dye lot", so the stamped number is used; a "?" means part of the stamp couldn't be read.</p>
 <div class="wrap"><table>
   <thead><tr id="head"></tr><tr id="filters" class="filters"></tr></thead>
   <tbody id="body"></tbody>
 </table></div>
 <script>
 const cols = [
-  ["brand","Brand"],["line","Line"],["colourName","Colour"],["colourNumber","Colour #"],
-  ["dyeLot","Dye lot"],["origin","Made in"],["fibre","Fibre"],["weightClass","Weight"],
-  ["grams","g/skein"],["yards","yd/skein"],["metres","m/skein"],
-  ["knitNeedle","Needle"],["knitGauge","Knit st/in"],["crochetHook","Hook"],["crochetGauge","Crochet st/in"],
-  ["care","Care"],["skeins","Skeins bought"],["skeinsRemaining","Skeins left"],
-  ["yardsRemaining","Yards left"],["price","Price"],["store","Store"],["projectList","Projects"]
+  ["summary","Summary*"],["weightClass","Weight class*"],["wash","Wash*"],["allNatural","All natural fibres*"],
+  ["brand","Brand"],["line","Line"],["colourNumber","Colour #"],["colourName","Colour"],["dyeLot","Dye lot"],
+  ["skeins","Skeins bought"],["fibre","Fibre"],["ounces","oz/skein"],["grams","g/skein"],["yards","yd/skein"],["metres","m/skein"],
+  ["totalYards","Total yards*"],["totalGrams","Total grams*"],["tagWeight","Weight on tag"],
+  ["knitGauge","Knit gauge (4\")"],["knitNeedle","Needle"],["crochetGauge","Crochet gauge (4\")"],["crochetHook","Hook"],
+  ["care","Care"],["origin","Made in"],["company","Company / address"],["upc","UPC"],["price","Price"],["store","Store"],
+  ["skeinsRemaining","Skeins left"],["yardsRemaining","Yards left*"],["projectList","Projects"],["notes","Notes*"]
 ];
+const longCols = new Set(["care","company","notes","fibre"]);
 let data = [], sortKey = null, sortDir = 1, colFilters = {};
 
 fetch("yarn.json").then(r => r.json()).then(d => {
   data = d.map(r => ({
     ...r,
+    totalYards: (r.skeins != null && r.yards) ? r.skeins * r.yards : null,
+    totalGrams: (r.skeins != null && r.grams) ? r.skeins * r.grams : null,
     yardsRemaining: (r.skeinsRemaining != null && r.yards) ? Math.round(r.skeinsRemaining * r.yards) : null,
     projectList: (r.projects || []).map(p => p.name + (p.status === "finished" ? " (done)" : "")).join(", ")
   }));
@@ -81,9 +88,11 @@ function render() {
   });
   const esc = s => show(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   document.getElementById("body").innerHTML = rows.map(r =>
-    "<tr>" + cols.map(([k]) => "<td>" + esc(k === "price" && r[k] != null ? "$" + Number(r[k]).toFixed(2) : r[k]) + "</td>").join("") + "</tr>"
+    "<tr>" + cols.map(([k]) => "<td" + (longCols.has(k) ? ' class="long"' : "") + ">" + esc(k === "price" && r[k] != null ? "$" + Number(r[k]).toFixed(2) : r[k]) + "</td>").join("") + "</tr>"
   ).join("");
-  document.getElementById("count").textContent = rows.length + " of " + data.length + " yarns";
+  const sum = k => rows.reduce((t, r) => t + (typeof r[k] === "number" ? r[k] : 0), 0);
+  document.getElementById("count").textContent = rows.length + " of " + data.length + " yarns · " +
+    sum("skeins") + " skeins · " + sum("totalYards").toLocaleString() + " yards";
 }
 </script>
 </body>
